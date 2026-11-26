@@ -21,7 +21,7 @@ Records containing a successful manifest-rewrite report are excluded from subseq
 
 ## Application hooks
 
-The MAIN-world script runs at document start and wraps Fetch, XHR, sendBeacon, worker constructors, and selected DOM URL setters. Its immediate heuristic blocks are separate from the worker's restricted promotion policy.
+The MAIN-world script runs at document start and wraps Fetch, XHR, sendBeacon, worker constructors, and selected DOM URL setters. Immediate blocking requires a bundled known host, just like session promotion. Scores still rank observations; a token such as telemetry or a high score never authorizes blocking of an unknown host. Parameter stripping and response transformations remain independent heuristics.
 
 Fetch transformations retain ordinary access to response URL/type/redirect metadata and clone behavior. Response bodies are bounded at 2 MiB while reading, but there is no read timeout; a stalled candidate can delay Fetch. XHR checks declared/text length and applies a bounded JSON traversal. A successful XHR open invalidates cached results from the preceding request.
 

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Early injection and frame fixture</title>
+  <script>
+    // Deliberately start Fetch in the first parser-executed script.
+    window.earlyResponse = fetch('/ad-manifest.json').then(response => response.json());
+  </script>
+</head>
+<body><p>Local injection boundary fixture.</p></body>
+</html>

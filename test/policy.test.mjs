@@ -11,6 +11,19 @@ test("scores known ad hosts for immediate blocking", () => {
   assert.ok(result.reasons.includes("known-blocked-domain"));
 });
 
+for (const [url, type] of [
+  ["https://shop.example/telemetry", "beacon"],
+  ["https://shop.example/beacon", "ping"],
+  ["https://shop.example/pixel?utm_source=newsletter&gclid=id&fbclid=id", "fetch"],
+  ["https://shop.example/tracking?utm_source=test&gclid=id", "xmlhttprequest"]
+]) {
+  test(`unknown destination remains observable and reachable: ${type} ${url}`, () => {
+    const result = Policy.scoreRequest(url, { type });
+    assert.ok(result.score >= 6);
+    assert.equal(result.action, "observe");
+  });
+}
+
 test("strips tracking parameters without losing ordinary query state", () => {
   const result = Policy.stripTrackingParameters(
     "https://example.test/watch?episode=4&session_id=functional&utm_source=newsletter&gclid=secret"

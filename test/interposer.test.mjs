@@ -146,6 +146,16 @@ test("does not call an ordinary same-origin send a source-to-sink flow", async (
   assert.equal(messages.some(({ message }) => message.kind === "source-sink-flow"), false);
 });
 
+test("ordinary telemetry beacon reaches the native browser API", async () => {
+  const { context, messages, nativeBeacons } = await interposerHarness();
+  const url = "https://publisher.test/telemetry";
+  assert.equal(context.navigator.sendBeacon(url, '{"event":"checkout-complete"}'), true);
+  assert.equal(nativeBeacons.length, 1);
+  assert.equal(nativeBeacons[0].url, url);
+  assert.equal(messages.some(({ message }) => message.kind === "beacon-block"), false);
+  assert.equal(messages.some(({ message }) => message.kind === "beacon-observe"), true);
+});
+
 test("redacts a known source value from a reported URL path", async () => {
   const { context, messages } = await interposerHarness();
   const identity = context.localStorage.getItem("identity");

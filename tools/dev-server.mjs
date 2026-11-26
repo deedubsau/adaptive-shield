@@ -30,6 +30,26 @@ const pageServer = createServer(async (request, response) => {
   try {
     const url = new URL(request.url || "/", `http://${host}:${pagePort}`);
     const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+    if (pathname === "/invalid-manifest.json") {
+      send(response, 200, '{"ads": invalid-json}', { "content-type": "application/json" });
+      return;
+    }
+    if (pathname === "/large-manifest.json") {
+      const body = JSON.stringify({ ads: ["retain"], padding: "x".repeat(2 * 1024 * 1024 + 1) });
+      send(response, 200, body, { "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) });
+      return;
+    }
+    if (pathname === "/streamed-manifest.json") {
+      response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      response.write('{"ads":["retain"],"padding":"');
+      response.end("x".repeat(2 * 1024 * 1024 + 1) + '"}');
+      return;
+    }
+    if (pathname === "/live-window.m3u8") {
+      send(response, 200, "#EXTM3U\n#EXT-X-CUE-OUT:8\n#EXTINF:4,\nmaybe-ad.ts\n#EXTINF:4,\nnext-window.ts\n",
+        { "content-type": "application/vnd.apple.mpegurl" });
+      return;
+    }
     const filePath = resolve(fixturesRoot, `.${pathname}`);
     if (filePath !== fixturesRoot && !filePath.startsWith(`${fixturesRoot}${sep}`)) {
       send(response, 403, "Forbidden");
@@ -57,10 +77,10 @@ const collectorServer = createServer((request, response) => {
     send(response, 204, "", cors);
     return;
   }
-  if (["/collect/benign", "/collect/sensitive"].includes(url.pathname) && request.method === "POST") {
+  if (["/collect/benign", "/collect/sensitive", "/telemetry"].includes(url.pathname) && request.method === "POST") {
     const run = (url.searchParams.get("run") || "default").slice(0, 80);
     const received = counts.get(run) || { benign: 0, sensitive: 0 };
-    received[url.pathname.endsWith("/benign") ? "benign" : "sensitive"] += 1;
+    received[url.pathname === "/telemetry" || url.pathname.endsWith("/benign") ? "benign" : "sensitive"] += 1;
     counts.set(run, received);
     if (counts.size > 100) counts.delete(counts.keys().next().value);
     request.resume();

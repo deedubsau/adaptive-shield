@@ -23,8 +23,37 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: npm run validate
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      SHIELD_PLAYWRIGHT_PATH: .browser-runtime/node_modules/playwright/index.mjs
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm install --prefix .browser-runtime --no-save --package-lock=false playwright@1.62.1
+      - run: node .browser-runtime/node_modules/playwright/cli.js install --with-deps chromium --no-shell
+      - run: npm run test:browser
+      - run: npm run test:browser
+        if: runner.os == 'Windows'
+        env:
+          SHIELD_BROWSER_CHANNEL: chrome
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: browser-results-${{ matrix.os }}
+          path: test-results/
+          if-no-files-found: warn
   package:
-    needs: test
+    needs: [test, browser]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -34,6 +63,24 @@ jobs:
         with:
           node-version: 24
       - run: npm run package
+      - run: npm install --prefix .browser-runtime --no-save --package-lock=false playwright@1.62.1
+      - run: node .browser-runtime/node_modules/playwright/cli.js install chromium --no-shell
+      - name: Validate packaged extension
+        shell: pwsh
+        env:
+          SHIELD_PLAYWRIGHT_PATH: .browser-runtime/node_modules/playwright/index.mjs
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Expand-Archive -LiteralPath "dist/adaptive-shield-$version.zip" -DestinationPath '.browser-profile/packaged-ci'
+          $env:SHIELD_EXTENSION_PATH = (Resolve-Path -LiteralPath '.browser-profile/packaged-ci').Path
+          node tools/browser-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged browser validation failed.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: packaged-browser-results
+          path: test-results/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: adaptive-shield-extension

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- Removed score-based immediate blocking of unknown hosts, including ordinary telemetry beacons.
+- Added regressions for several combined heuristic signals and native beacon delivery.
+- Expanded browser coverage to disabled/native-only/full comparisons, real session rules, forged reports, worker termination/restoration, navigation, tab closure, and popup clearing.
+- Added pinned Playwright 1.62.1 browser CI with trace artifacts and a Chrome debugging-pipe installation path.
+- Documented overlap with established filtering and behavioral tracking projects.
+- Added browser validation for first-script injection, cross-origin and inherited frames, malformed/oversized response preservation, complete browser relaunch, and extracted ZIP behavior.
+
 ## 0.1.0 — Above the Network (unreleased)
 
 - Initial MV3 research extension, popup, local fixture, and policy tests.

@@ -23,7 +23,34 @@ jobs:
           if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag does not match package version.' }
       - run: npm test
       - run: npm run validate
+      - run: npm install --prefix .browser-runtime --no-save --package-lock=false playwright@1.62.1
+      - run: node .browser-runtime/node_modules/playwright/cli.js install chromium --no-shell
+      - run: npm run test:browser
+        env:
+          SHIELD_PLAYWRIGHT_PATH: .browser-runtime/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: prerelease-browser-results
+          path: test-results/
+          if-no-files-found: warn
       - run: npm run package
+      - name: Validate packaged extension
+        shell: pwsh
+        env:
+          SHIELD_PLAYWRIGHT_PATH: .browser-runtime/node_modules/playwright/index.mjs
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Expand-Archive -LiteralPath "dist/adaptive-shield-$version.zip" -DestinationPath '.browser-profile/packaged-ci'
+          $env:SHIELD_EXTENSION_PATH = (Resolve-Path -LiteralPath '.browser-profile/packaged-ci').Path
+          node tools/browser-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged browser validation failed.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: prerelease-packaged-browser-results
+          path: test-results/
+          if-no-files-found: warn
       - name: Create draft prerelease
         shell: pwsh
         env:

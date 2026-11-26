@@ -43,17 +43,17 @@ The local fixture uses ports 4173 and 4174. It sends synthetic data only to loop
 - An isolated bridge bounds page observations. The service worker independently classifies browser requests.
 - Page scores, event names, repetition, and source-flow claims do not authorize session rules. Known-host browser observations can.
 
-The page hook still has heuristic immediate blocking and parameter stripping; these can cause false positives. The stricter promotion rule addresses native learned rules, not every heuristic in the prototype.
+Immediate page blocking and automatic session promotion both require a bundled known host. Unknown destinations remain reachable regardless of score, URL tokens, or repetition. Parameter stripping and HLS/JSON transformations are still heuristic and can cause false positives.
 
 ## Verification and limitations
 
 The Node suite covers pure policy, mocked interposition, XHR reuse, service-worker promotion, migration, and local manifest checks. These checks do not certify Chrome's API contract or replace loading the extension in a browser.
 
-An isolated Chrome for Testing 151.0.7922.34 smoke run on Windows passed both rewrite probes, benign/sensitive delivery controls, XHR reuse, and absence of unknown-destination session rules. See the compatibility document for the exact scope and remaining manual checks.
+The browser regression runner compares disabled, native-only, and full-extension profiles. It verifies ordinary telemetry delivery, response transformations, known-host blocking, forged-report handling, actual session-rule scoping and cleanup, worker restoration, and popup clearing. See the compatibility document for recorded browser versions and remaining checks.
 
 HLS support is deliberately narrow: production encryption keys, sequence numbers, discontinuities, and live playlist behavior need protocol-aware work. JSON rewriting uses field heuristics. Opaque responses, worker internals, service workers, parser/preload traffic, and transformed identifiers are not generally covered. MAIN-world hooks can be bypassed or modified by the page.
 
-See [architecture](docs/architecture.md), [compatibility and browser checks](docs/compatibility.md), and [privacy](PRIVACY.md).
+See [architecture](docs/architecture.md), [compatibility and browser checks](docs/compatibility.md), [related projects](docs/related-work.md), and [privacy](PRIVACY.md).
 
 ## Build a release
 
@@ -63,7 +63,7 @@ npm run package
 
 Packaging requires PowerShell 7 (`pwsh`). It creates a ZIP and SHA-256 checksum in `dist/`, containing extension source and license notices only. Extract the ZIP, then load that extracted folder in Chrome.
 
-CI tests Windows/Linux with Node 22/24 and builds the ZIP. Pushing a matching `v0.1.0` tag runs verification and creates a **draft prerelease**, which remains unpublished until a maintainer has completed the browser checklist.
+CI tests Windows/Linux with Node 22/24, runs pinned Playwright browser regressions, and builds the ZIP. Windows also checks installed Chrome through its extension debugging API. Pushing a matching `v0.1.1` tag runs verification and creates a **draft prerelease**, which remains unpublished until a maintainer has completed the browser checklist.
 
 ## Contribute
 

@@ -1,4 +1,5 @@
 node_modules/
+.browser-runtime/
 extension/_metadata/
 dist/
 coverage/

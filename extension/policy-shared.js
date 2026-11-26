@@ -116,7 +116,9 @@
     }
 
     let action = "allow";
-    if (score >= 6) {
+    // URL tokens and request types indicate interest, not block authority.
+    // Unknown hosts remain reachable even when several heuristics match.
+    if (isKnownBlockedDomain(url.hostname)) {
       action = "block";
     } else if (isHlsCandidate(url, context.contentType)) {
       action = "inspect-hls";

@@ -8,9 +8,13 @@ This draft must remain unpublished until a maintainer records the Chrome version
 OS, revision, and results of docs/compatibility.md. Node tests and local manifest
 checks do not establish browser compatibility.
 
-The initial working tree passed an isolated Chrome for Testing 151.0.7922.34
-Windows smoke run: HLS/JSON and beacon controls twice, reused XHR, and no unknown
-destination session rules. The remaining manual checklist is still required.
+Version 0.1.1 removes score-based immediate blocking of unknown hosts.
+Windows regressions passed in Chromium 151.0.7922.34 and installed Chrome
+154.0.8037.95 across disabled, native-only, and full-extension profiles.
+Coverage includes benign telemetry, HLS/JSON, beacon controls, reused XHR,
+forged reports, actual scoped session rules, worker restoration, tab cleanup,
+cross-host navigation, and popup clearing. Actual media playback, real-site
+compatibility, and the declared minimum Chrome version remain unverified.
 
 Download the ZIP and matching SHA-256 file. Extract the ZIP and load the extracted
 folder through chrome://extensions in a separate test profile.
