@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adaptive Shield Adversarial Fixture</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="kicker">ADAPTIVE SHIELD / LOCAL LAB</p>
+        <h1>Can the blocker see above the network?</h1>
+        <p class="lede">Three controlled probes exercise response rewriting, structural ad removal, and source-to-sink learning. No external service is contacted.</p>
+      </header>
+
+      <section class="grid" aria-label="Prototype tests">
+        <article>
+          <span class="number">01</span>
+          <h2>HLS splice</h2>
+          <p>A readable media playlist contains a cue-delimited ad segment.</p>
+          <button id="hls-test" type="button">Fetch playlist</button>
+          <output id="hls-status">Not run</output>
+        </article>
+
+        <article>
+          <span class="number">02</span>
+          <h2>JSON manifest</h2>
+          <p>An application response mixes editorial entries with ad objects and tracking pixels.</p>
+          <button id="json-test" type="button">Fetch manifest</button>
+          <output id="json-status">Not run</output>
+        </article>
+
+        <article>
+          <span class="number">03</span>
+          <h2>Source → sink</h2>
+          <p>Compare ordinary beacons with an identifier read from localStorage. Both must remain allowed; only the identifier flow should be reported.</p>
+          <button id="flow-test" type="button">Compare two flows</button>
+          <output id="flow-status">Not run</output>
+        </article>
+      </section>
+
+      <section class="console" aria-label="Latest test output">
+        <div>
+          <span class="lamp" aria-hidden="true"></span>
+          <strong>Application-visible response</strong>
+        </div>
+        <pre id="result">Choose a probe. With the extension loaded, ad structures should disappear before this page reads them.</pre>
+      </section>
+
+      <aside>
+        <strong>Expected:</strong> HLS keeps content and removes ad segments; JSON keeps editorial entries; both beacon groups deliver 6/6. Source-flow reports are observations, not proof that a request is an ad.
+      </aside>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

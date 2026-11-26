@@ -1,0 +1,32 @@
+{
+  "title": "Fixture channel",
+  "items": [
+    {
+      "type": "content",
+      "id": "episode-1",
+      "title": "Opening"
+    },
+    {
+      "type": "ad",
+      "id": "sponsor-1",
+      "asset": "/creative.mp4"
+    },
+    {
+      "type": "content",
+      "id": "episode-2",
+      "title": "Closing"
+    }
+  ],
+  "adBreaks": [
+    {
+      "start": 4,
+      "duration": 8
+    }
+  ],
+  "metadata": {
+    "trackingPixels": [
+      "/measure/impression"
+    ],
+    "rating": "G"
+  }
+}

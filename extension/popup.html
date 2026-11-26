@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adaptive Shield Lab</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">LOCAL RESEARCH PROTOTYPE</p>
+          <h1>Adaptive Shield</h1>
+        </div>
+        <span class="pulse" aria-hidden="true"></span>
+      </header>
+
+      <section class="metrics" aria-label="Shield metrics">
+        <article>
+          <strong id="tab-rules">—</strong>
+          <span>this tab</span>
+        </article>
+        <article>
+          <strong id="learned-rules">—</strong>
+          <span>learned rules</span>
+        </article>
+        <article>
+          <strong id="observations">—</strong>
+          <span>signals</span>
+        </article>
+      </section>
+
+      <section class="activity">
+        <div class="section-heading">
+          <h2>Recent evidence</h2>
+          <button id="refresh" type="button" class="quiet">Refresh</button>
+        </div>
+        <ol id="recent" aria-live="polite">
+          <li class="empty">Waiting for local evidence…</li>
+        </ol>
+      </section>
+
+      <p id="error" role="status" hidden></p>
+      <footer>
+        <span>Static DNR + page interposer + taint-lite learning</span>
+        <button id="clear" type="button">Clear learned</button>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

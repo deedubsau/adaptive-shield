@@ -1,0 +1,16 @@
+node_modules/
+extension/_metadata/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.crx
+*.pem
+.browser-profile/
+.browser-cache/
+test-results/
+playwright-report/
+.codex/
+.agents/

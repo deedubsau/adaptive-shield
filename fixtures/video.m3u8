@@ -1,0 +1,14 @@
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:4
+#EXTINF:4.0,
+content-1.ts
+#EXT-X-CUE-OUT:8
+#EXTINF:4.0,
+ad-1.ts
+#EXTINF:4.0,
+ad-2.ts
+#EXT-X-CUE-IN
+#EXTINF:4.0,
+content-2.ts
+#EXT-X-ENDLIST
